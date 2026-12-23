@@ -1,0 +1,49 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parser test (bundled and live page)
+        run: |
+          curl -fsSL https://hakelim.com/kodesh/sipurim/shavua/ -o live.html
+          swiftc -o parsertest Sources/Shavua.swift tests/main.swift
+          ./parsertest Resources/shavua.html live.html
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project Sipurim.xcodeproj -scheme Sipurim -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | tail -60
+      - name: Run in simulator
+        run: |
+          mkdir -p shots
+          DEVICE=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" build/Build/Products/Debug-iphonesimulator/Sipurim.app
+          shot() {
+            xcrun simctl terminate "$DEVICE" com.hakelim.sipurim >/dev/null 2>&1 || true
+            xcrun simctl launch "$DEVICE" com.hakelim.sipurim "${@:2}"
+            sleep 12
+            xcrun simctl io "$DEVICE" screenshot shots/$1.png
+          }
+          shot 1-guide
+          shot 2-home -seenGuide YES
+          shot 3-episode -seenGuide YES -shot episode
+          shot 4-story -seenGuide YES -shot story
+          shot 5-shema -seenGuide YES -shot shema
+          xcrun simctl ui "$DEVICE" appearance dark
+          shot 6-dark -seenGuide YES
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots
