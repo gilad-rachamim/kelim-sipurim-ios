@@ -89,7 +89,7 @@ struct HomeView: View {
                 }
                 .task {
                     // אחרי הפריסה, אחרת הגלילה לא נתפסת
-                    guard open > 2 else { return }
+                    guard open > 2, UserDefaults.standard.string(forKey: "shot") != "noscroll" else { return }
                     try? await Task.sleep(for: .milliseconds(300))
                     proxy.scrollTo(open, anchor: .center)
                 }

@@ -38,6 +38,7 @@ jobs:
           }
           shot 1-guide
           shot 2-home -seenGuide YES
+          shot 2b-loco -seenGuide YES -shot noscroll
           shot 3-episode -seenGuide YES -shot episode
           shot 4-story -seenGuide YES -shot story
           shot 5-shema -seenGuide YES -shot shema
