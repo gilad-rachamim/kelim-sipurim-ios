@@ -3,3 +3,4 @@ build/
 shots/
 live.html
 __pycache__/
+info.json
