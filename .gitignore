@@ -1,0 +1,5 @@
+.DS_Store
+build/
+shots/
+live.html
+__pycache__/
