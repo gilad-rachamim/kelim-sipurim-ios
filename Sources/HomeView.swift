@@ -87,7 +87,12 @@ struct HomeView: View {
                     }
                     .padding(.horizontal, 4)
                 }
-                .onAppear { if open > 1 { proxy.scrollTo(open, anchor: .center) } }
+                .task {
+                    // אחרי הפריסה, אחרת הגלילה לא נתפסת
+                    guard open > 2 else { return }
+                    try? await Task.sleep(for: .milliseconds(300))
+                    proxy.scrollTo(open, anchor: .center)
+                }
             }
             Rectangle().fill(Color.soft.opacity(0.5)).frame(height: 4).clipShape(Capsule())
             if open > 0, let e = week.episodes.first(where: { $0.n == open }) {
@@ -110,7 +115,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("להקריא הלילה").font(.caption.bold()).opacity(0.85)
                     Text(s.title).font(.title3.bold()).multilineTextAlignment(.leading)
-                    Text("כ-\(s.minutes) דקות · \(s.about)").font(.caption).opacity(0.85).lineLimit(1)
+                    Text("\(s.length) · \(s.about)").font(.caption).opacity(0.85).lineLimit(1)
                 }
                 Spacer(minLength: 0)
             }
@@ -150,12 +155,21 @@ struct HomeView: View {
     }
 }
 
+/// קטר מצויר, האף ימינה (ראש הרכבת בעברית)
 struct Locomotive: View {
     var body: some View {
         VStack(spacing: 0) {
-            Image(systemName: "train.side.front.car").font(.system(size: 44)).foregroundStyle(Color.engine)
-                .flipsForRightToLeftLayoutDirection(true)
-                .frame(width: 70, height: 96, alignment: .bottom)
+            ZStack(alignment: .bottomLeading) {
+                RoundedRectangle(cornerRadius: 10).fill(Color.loco).frame(width: 40, height: 80)
+                RoundedRectangle(cornerRadius: 5).fill(Color.soil).frame(width: 48, height: 12).offset(x: -4, y: -74)
+                RoundedRectangle(cornerRadius: 6).fill(Color.butter).frame(width: 24, height: 24).offset(x: 8, y: -44)
+                UnevenRoundedRectangle(bottomTrailingRadius: 8, topTrailingRadius: 22).fill(Color.loco).frame(width: 48, height: 44).offset(x: 36)
+                RoundedRectangle(cornerRadius: 3).fill(Color.soil).frame(width: 16, height: 26).offset(x: 56, y: -42)
+                RoundedRectangle(cornerRadius: 4).fill(Color.soil).frame(width: 24, height: 8).offset(x: 52, y: -66)
+                Circle().fill(Color.butter).frame(width: 12, height: 12).offset(x: 74, y: -18)
+            }
+            .frame(width: 90, height: 100, alignment: .bottomLeading)
+            .environment(\.layoutDirection, .leftToRight)
             Wheels()
         }
         .accessibilityHidden(true)

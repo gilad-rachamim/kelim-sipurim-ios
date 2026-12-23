@@ -4,7 +4,10 @@ struct Story: Codable, Identifiable, Hashable {
     let id, title, about: String
     let text: [String]
     let takeaway, question, goodnight, sources: String
-    var minutes: Int { max(1, text.joined(separator: " ").split(separator: " ").count / 110) }
+    var length: String {
+        let m = Int((Double(text.joined(separator: " ").split(separator: " ").count) / 110).rounded())
+        return m <= 1 ? "כדקה" : m == 2 ? "כשתי דקות" : "כ-\(m) דקות"
+    }
 }
 
 struct Shelf: Codable, Identifiable, Hashable {

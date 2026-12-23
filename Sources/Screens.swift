@@ -161,7 +161,7 @@ struct ShelfView: View {
             NavigationLink(value: Route.story(s)) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(s.title).font(.headline).foregroundStyle(Color.ink)
-                    Text("כ-\(s.minutes) דקות · \(s.about)").font(.caption).foregroundStyle(Color.soft).lineLimit(1)
+                    Text("\(s.length) · \(s.about)").font(.caption).foregroundStyle(Color.soft).lineLimit(1)
                 }
                 .padding(.vertical, 6)
             }
@@ -224,7 +224,7 @@ struct GuideView: View {
     let done: () -> Void
     @State private var page = 0
     private let pages = [
-        ("train.side.front.car", "רכבת של סיפור", "בכל ערב נפתח קרון חדש עם פרק מפרשת השבוע, להאזנה. ביום שישי הסיפור מושלם."),
+        ("tram.fill", "רכבת של סיפור", "בכל ערב נפתח קרון חדש עם פרק מפרשת השבוע, להאזנה. ביום שישי הסיפור מושלם."),
         ("moon.stars.fill", "וגם להקריא", "עשרות סיפורים קצרים לפני השינה, ושאלה אחת לדבר עליה במיטה."),
         ("moon.zzz.fill", "ואז מכבים את האור", "המסך מחשיך והסיפור ממשיך להתנגן. בלי פרסומות, בלי הרשמה ובלי איסוף מידע."),
     ]
