@@ -12,9 +12,12 @@ for y in range(S):
 def p(*v): return [x * 4 for x in v]
 soil, red, cream = (61, 33, 23), (194, 48, 36), (255, 244, 220)
 # ירח בתור קיטור
-d.ellipse(p(540, 110, 830, 400), fill=cream)
-d.ellipse(p(610, 80, 890, 360), fill=(255, 201, 101))
-for c in [(430, 330, 62), (520, 270, 46), (330, 390, 40)]:
+m = Image.new('L', (S, S), 0)
+md = ImageDraw.Draw(m)
+md.ellipse(p(600, 70, 860, 330), fill=255)
+md.ellipse(p(670, 40, 920, 290), fill=0)
+im.paste(cream, (0, 0), m)
+for c in [(330, 358, 34), (420, 295, 52), (545, 250, 64)]:
     d.ellipse(p(c[0]-c[2], c[1]-c[2], c[0]+c[2], c[1]+c[2]), fill=cream)
 # תא הנהג
 d.rounded_rectangle(p(540, 400, 860, 780), 60*4, fill=red)
