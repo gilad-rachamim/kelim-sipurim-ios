@@ -25,12 +25,18 @@ final class SipurimUITests: XCTestCase {
         add(a)
     }
 
+    // טקסט עם ערך משתנה מקבל תווי כיווניות בלתי נראים (U+2068), ולכן מתעלמים מתווי Cf
+    private func like(_ part: String) -> NSPredicate {
+        let p = part.map { NSRegularExpression.escapedPattern(for: String($0)) }.joined(separator: "\\p{Cf}*")
+        return NSPredicate(format: "label MATCHES %@", "(?s).*\(p).*")
+    }
+
     private func text(_ part: String) -> XCUIElement {
-        app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+        app.staticTexts.matching(like(part)).firstMatch
     }
 
     private func button(_ part: String) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+        app.buttons.matching(like(part)).firstMatch
     }
 
     private func has(_ part: String, _ wait: TimeInterval = 20) -> Bool { text(part).waitForExistence(timeout: wait) }
@@ -52,10 +58,10 @@ final class SipurimUITests: XCTestCase {
 
     private func lightsOffAndBack() {
         tap(button("לכבות את האור"))
-        XCTAssertTrue(has("נוגעים במסך כדי לחזור"), "night screen did not open")
+        XCTAssertTrue(button("נוגעים במסך כדי לחזור").waitForExistence(timeout: 20), "night screen did not open")
         shot("night")
-        text("נוגעים במסך כדי לחזור").tap()
-        XCTAssertTrue(text("נוגעים במסך כדי לחזור").waitForNonExistence(timeout: 5))
+        button("נוגעים במסך כדי לחזור").tap()
+        XCTAssertTrue(button("נוגעים במסך כדי לחזור").waitForNonExistence(timeout: 5))
     }
 
     func testFirstRunGuideShownOnce() {
