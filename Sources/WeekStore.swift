@@ -4,7 +4,12 @@ import Foundation
 /// לא נשלח שום מידע מהמכשיר, רק בקשת קריאה לדף ולקבצי השמע ב-hakelim.com.
 @MainActor final class WeekStore: ObservableObject {
     @Published private(set) var weeks: [Week] = []
-    private let base = URL(string: "https://hakelim.com/kodesh/sipurim/shavua/")!
+    private let base: URL = {
+        #if DEBUG
+        if let api = ProcessInfo.processInfo.environment["UITEST_API"] { return URL(string: api)! }
+        #endif
+        return URL(string: "https://hakelim.com/kodesh/sipurim/shavua/")!
+    }()
     private let session: URLSession = {
         let c = URLSessionConfiguration.ephemeral     // בלי עוגיות ובלי שמירת זהות
         c.timeoutIntervalForRequest = 20

@@ -23,6 +23,17 @@ struct SipurimApp: App {
     @StateObject private var store = WeekStore()
     @StateObject private var player = Player()
 
+    #if DEBUG
+    init() {
+        // בדיקות בלבד: מצב נקי
+        if ProcessInfo.processInfo.environment["UITEST_RESET"] != nil {
+            UserDefaults.standard.removePersistentDomain(forName: Bundle.main.bundleIdentifier!)
+            let f = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("shavua")
+            try? FileManager.default.removeItem(at: f)
+        }
+    }
+    #endif
+
     var body: some Scene {
         WindowGroup {
             HomeView()
